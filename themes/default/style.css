@@ -198,3 +198,7 @@ nav[data-topnav] {
 .toc a { border-inline-start: 2px solid transparent; padding-inline-start: var(--space-3); margin-inline-start: -2px; }
 .toc ul { border-inline-start: 1px solid var(--border); }
 .toc a.active { color: var(--primary); border-inline-start-color: var(--primary); font-weight: 500; }
+
+/* Starlight-compatible theme-specific images: <img class="light-only"> and
+   <img class="dark-only"> show only in their mode. */
+:root:not([data-theme=dark]) .dark-only, :root[data-theme=dark] .light-only { display: none; }

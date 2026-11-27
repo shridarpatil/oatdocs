@@ -43,12 +43,3 @@ built into the program, so there is nothing else to install.
     Pages, the sidebar, code highlighting and navigation are plain HTML. Only search and tabs need JS.
   </Card>
 </CardGrid>
-
-## Next steps
-
-<CardGrid>
-  <LinkCard title="Quickstart" description="Build and preview your first docs site in a minute." href="/oatdocs/getting-started/quickstart/" />
-  <LinkCard title="Writing pages" description="Front matter, callouts, steps, tabs and cards." href="/oatdocs/guides/writing-pages/" />
-  <LinkCard title="Theming" description="Use your app's colours and fonts in the docs." href="/oatdocs/guides/theming/" />
-  <LinkCard title="Migrating from Starlight" description="Move existing Astro Starlight docs over." href="/oatdocs/guides/migrating-from-starlight/" />
-</CardGrid>

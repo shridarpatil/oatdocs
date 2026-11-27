@@ -18,7 +18,7 @@ You need Go 1.25 or newer. oatdocs runs with `go run`, so there is nothing to in
 2. Start the preview server:
 
    ```bash
-   go run github.com/shridarpatil/oatdocs@v0.2.0 serve docs
+   go run github.com/shridarpatil/oatdocs@v0.2.1 serve docs
    ```
 
    Open http://localhost:4321/. The site rebuilds whenever you save a file; refresh the
@@ -38,7 +38,7 @@ You need Go 1.25 or newer. oatdocs runs with `go run`, so there is nothing to in
 4. Build the site for publishing:
 
    ```bash
-   go run github.com/shridarpatil/oatdocs@v0.2.0 build docs
+   go run github.com/shridarpatil/oatdocs@v0.2.1 build docs
    ```
 
    The output goes to `docs/dist/`. Upload that folder to any static host, or follow

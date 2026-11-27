@@ -38,7 +38,7 @@ order: 4
          - uses: actions/setup-go@v6
            with: { go-version: stable, cache: false }
          - uses: actions/configure-pages@v6
-         - run: go run github.com/shridarpatil/oatdocs@v0.2.0 build docs
+         - run: go run github.com/shridarpatil/oatdocs@v0.2.1 build docs
          - uses: actions/upload-pages-artifact@v5
            with: { path: docs/dist }
 

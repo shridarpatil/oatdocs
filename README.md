@@ -28,8 +28,8 @@ There is no npm anywhere.
 ## Usage
 
 ```bash
-go run github.com/shridarpatil/oatdocs@v0.1.0 build docs     # writes docs/dist
-go run github.com/shridarpatil/oatdocs@v0.1.0 serve docs     # http://localhost:4321, rebuilds on change
+go run github.com/shridarpatil/oatdocs@v0.2.1 build docs     # writes docs/dist
+go run github.com/shridarpatil/oatdocs@v0.2.1 serve docs     # http://localhost:4321, rebuilds on change
 ```
 
 Both commands take a docs folder or a path to its `site.json`; the default is `.`. `serve` takes
@@ -183,7 +183,7 @@ theme toggle and the mobile menu need JavaScript.
 ```yaml
 - uses: actions/setup-go@v5
   with: { go-version: stable }
-- run: go run github.com/shridarpatil/oatdocs@v0.1.0 build docs
+- run: go run github.com/shridarpatil/oatdocs@v0.2.1 build docs
 - uses: actions/upload-pages-artifact@v3
   with: { path: docs/dist }
 - uses: actions/deploy-pages@v4

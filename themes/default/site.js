@@ -23,6 +23,40 @@
     spy();
   }
 
+  // Copy button on every code block. Added by script, so without JS there is
+  // no dead button; clipboard API first, selection + execCommand as fallback.
+  const copyIcon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const doneIcon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  };
+  document.querySelectorAll('.prose pre').forEach((pre) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'code-block';
+    pre.replaceWith(wrap);
+    wrap.appendChild(pre);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ghost small copy';
+    btn.setAttribute('aria-label', 'Copy code');
+    btn.title = 'Copy';
+    btn.innerHTML = copyIcon;
+    btn.addEventListener('click', async () => {
+      if (await copyText(pre.innerText.replace(/\n$/, ''))) {
+        btn.innerHTML = doneIcon; btn.title = 'Copied';
+        setTimeout(() => { btn.innerHTML = copyIcon; btn.title = 'Copy'; }, 1500);
+      }
+    });
+    wrap.appendChild(btn);
+  });
+
   const box = document.querySelector('[data-search]');
   if (!box) return;
   const input = box.querySelector('input');

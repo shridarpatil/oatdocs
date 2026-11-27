@@ -164,3 +164,16 @@ nav[data-topnav] {
 /* Starlight-compatible theme-specific images: <img class="light-only"> and
    <img class="dark-only"> show only in their mode. */
 :root:not([data-theme=dark]) .dark-only, :root[data-theme=dark] .light-only { display: none; }
+
+/* Copy button, added by site.js to each code block. */
+.prose .code-block { position: relative; }
+.prose .code-block .copy {
+  position: absolute; top: var(--space-2); right: var(--space-2);
+  display: inline-flex; align-items: center; padding: var(--space-1);
+  color: var(--muted-foreground); background: var(--card);
+  border: 1px solid var(--border); border-radius: var(--radius-small);
+  opacity: 0; transition: opacity var(--transition-fast);
+}
+.prose .code-block:hover .copy, .prose .code-block .copy:focus-visible { opacity: 1; }
+.prose .code-block .copy:hover { color: var(--foreground); }
+@media (hover: none) { .prose .code-block .copy { opacity: 1; } }

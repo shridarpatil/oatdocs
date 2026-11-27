@@ -89,3 +89,17 @@ func TestChromaCSS(t *testing.T) {
 		t.Errorf("chroma css missing light or dark rules")
 	}
 }
+
+// Chroma marks text a lexer can't parse (e.g. an HTTP request line in a
+// json block) as an error token, which the GitHub styles paint white on red.
+// Docs mix such snippets routinely, so errors must render as plain text.
+func TestChromaCSSNeutralErrors(t *testing.T) {
+	css, err := chromaCSS()
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := strings.LastIndex(css, ".chroma .err")
+	if i < 0 || !strings.Contains(css[i:], "background-color: transparent") || !strings.Contains(css[i:], "color: inherit") {
+		t.Errorf("no neutral .err override at the end of chroma.css")
+	}
+}

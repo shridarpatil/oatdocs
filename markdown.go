@@ -148,5 +148,10 @@ func chromaCSS() (string, error) {
 	if err := f.WriteCSS(&dark, styles.Get("github-dark")); err != nil {
 		return "", err
 	}
-	return light.String() + "\n:root[data-theme=dark] {\n" + dark.String() + "}\n", nil
+	// Text a lexer can't parse (an HTTP request line in a json block, a
+	// placeholder like {id}) is an error token, which these styles paint
+	// white on red. In docs that is noise, so show it as plain text. Last, so
+	// it beats both the light and dark rules.
+	const neutralErr = "\n.chroma .err { color: inherit; background-color: transparent; }\n"
+	return light.String() + "\n:root[data-theme=dark] {\n" + dark.String() + "}\n" + neutralErr, nil
 }

@@ -139,7 +139,9 @@ func (p *prepass) close(kind, ind string) {
 			p.out = append(p.out, ind+"</article>")
 		case "tabs":
 			var s strings.Builder
-			s.WriteString(`<ot-tabs><div role="tablist">`)
+			// <ot-tabs> alone on its line, so goldmark starts an HTML block
+			// rather than inline HTML inside a <p>.
+			s.WriteString("<ot-tabs>\n" + `<div role="tablist">`)
 			for _, l := range b.labels {
 				fmt.Fprintf(&s, `<button role="tab">%s</button>`, html.EscapeString(l))
 			}

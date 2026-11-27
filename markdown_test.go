@@ -70,6 +70,16 @@ func TestRenderCallout(t *testing.T) {
 	}
 }
 
+// <ot-tabs> must start its own HTML block: if the tablist shares its line,
+// goldmark treats the line as inline HTML in a <p>, and the browser closes
+// the <p> around an empty <ot-tabs>, leaving Oat's tabs uninitialised.
+func TestRenderTabsBlock(t *testing.T) {
+	r := render(t, "<Tabs>\n  <TabItem label=\"A\">\n\nx\n\n  </TabItem>\n</Tabs>\n")
+	if strings.Contains(r.HTML, "<p><ot-tabs") || !strings.Contains(r.HTML, "<ot-tabs>\n") {
+		t.Errorf("ot-tabs not a block:\n%s", r.HTML)
+	}
+}
+
 func TestChromaCSS(t *testing.T) {
 	css, err := chromaCSS()
 	if err != nil {

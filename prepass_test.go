@@ -26,7 +26,7 @@ func TestPreprocess(t *testing.T) {
 			hasNot: []string{"import"}},
 		{name: "md import kept", src: "import { Card } from 'x';\n", has: []string{"import { Card }"}},
 		{name: "tabs", src: tabs,
-			has: []string{`<ot-tabs><div role="tablist"><button role="tab">A</button><button role="tab">B</button></div>`, "</ot-tabs>"}},
+			has: []string{"<ot-tabs>\n" + `<div role="tablist"><button role="tab">A</button><button role="tab">B</button></div>`, "</ot-tabs>"}},
 		{name: "cards", src: "<CardGrid>\n  <Card title=\"Calls\" icon=\"phone\">\n    Text\n  </Card>\n</CardGrid>",
 			has: []string{`<div class="cards">`, `  <article class="card"><h4>Calls</h4>`, "</article>", "</div>"}},
 		{name: "linkcard escaped", src: `<LinkCard title="a&b" description="d" href="/x/" />`,

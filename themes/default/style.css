@@ -30,7 +30,7 @@ nav[data-topnav] {
     a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-small); color: var(--foreground); }
     a:is(:hover, [aria-selected]) { background: var(--accent); }
     small { display: block; color: var(--muted-foreground); }
-    mark { background: color-mix(in srgb, var(--warning) 30%, transparent); color: inherit; }
+    mark { padding: 0; background: color-mix(in srgb, var(--warning) 30%, transparent); color: inherit; }
   }
 }
 

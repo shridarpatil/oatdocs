@@ -1,4 +1,4 @@
-/* oatdocs default theme (Oat 0.6.2 vendored as oat.min.css/js): docs layout on top of Oat. Colors come from Oat's
+/* oatdocs default theme (Oat 1.1.0 vendored as oat.min.css/js): docs layout on top of Oat. Colors come from Oat's
    tokens, so a theme's custom.css can restyle everything by overriding them. */
 
 :root[data-theme=light] { color-scheme: light; }
@@ -92,7 +92,6 @@ nav[data-topnav] {
 .prose [role=alert] > :first-child { margin-top: 0; }
 .prose [role=alert] > :last-child { margin-bottom: 0; }
 .prose [role=alert] :is(p, ul, ol, pre) { margin-block: var(--space-2); }
-.prose .callout-note { border-inline-start: 3px solid var(--primary); }
 
 /* Cards */
 .prose .cards {

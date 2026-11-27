@@ -21,7 +21,7 @@ The binary uses two Go modules, plus one that chroma needs:
 | `github.com/dlclark/regexp2/v2` | Regex engine used by chroma's lexers. |
 
 `go list -m all` also shows `alecthomas/assert`, `alecthomas/repr` and `hexops/gotextdiff`.
-Only chroma's own tests use them, and none of them is compiled into oatdocs. Oat 0.6.2
+Only chroma's own tests use them, and none of them is compiled into oatdocs. Oat 1.1.0
 (`oat.min.css`, `oat.min.js`) is copied into `themes/default/` and embedded in the binary.
 There is no npm anywhere.
 

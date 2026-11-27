@@ -24,7 +24,12 @@ func main() {
 
 	var err error
 	switch os.Args[1] {
-	case "build", "serve":
+	case "build":
+		var s *Site
+		if s, err = Load(path); err == nil {
+			err = s.Build()
+		}
+	case "serve":
 		err = errors.New("not implemented")
 	default:
 		usage()
@@ -33,7 +38,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, "oatdocs:", err)
 		os.Exit(1)
 	}
-	_ = path
 }
 
 func usage() {

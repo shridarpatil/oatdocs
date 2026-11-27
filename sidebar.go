@@ -34,7 +34,9 @@ func autoSidebar(contentDir string, pages map[string]*Page) []Group {
 	}
 	groups := map[string]*group{}
 	for _, p := range pages {
-		key, _, nested := strings.Cut(p.Slug, "/")
+		// Group by file path, not slug: guide/index.md has slug "guide" but
+		// belongs to the guide group.
+		key, _, nested := strings.Cut(filepath.ToSlash(p.Src), "/")
 		if !nested {
 			key = ""
 		}
@@ -62,8 +64,9 @@ func autoSidebar(contentDir string, pages map[string]*Page) []Group {
 	for _, g := range groups {
 		sort.Slice(g.pages, func(i, j int) bool {
 			a, b := g.pages[i], g.pages[j]
-			if (a.Slug == "index") != (b.Slug == "index") {
-				return a.Slug == "index"
+			// The group's landing page (root index, or the folder's index) first.
+			if ai, bi := a.Slug == "index" || a.Slug == g.key, b.Slug == "index" || b.Slug == g.key; ai != bi {
+				return ai
 			}
 			if oa, ob := pageOrder(a), pageOrder(b); oa != ob {
 				return oa < ob

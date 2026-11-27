@@ -87,6 +87,8 @@ nav[data-topnav] {
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   margin-block: var(--space-6);
 }
+/* LinkCard's block wrapper; the card inside is the grid item. */
+.prose .linkcard-wrap { display: contents; }
 .prose .cards .card h4 { margin: 0 0 var(--space-2); }
 .prose a.linkcard {
   display: flex; flex-direction: column; gap: var(--space-1);

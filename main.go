@@ -2,7 +2,7 @@
 // folder of Markdown files.
 //
 //	oatdocs build [dir|site.json]          write the site to the out dir
-//	oatdocs serve [dir|site.json] [addr]   build, serve (default :4321), rebuild on change
+//	oatdocs serve [dir|site.json] [addr]   build, serve (default localhost:4321), rebuild on change
 //
 // The dir (default ".") holds content/ and an optional site.json.
 package main
@@ -29,7 +29,7 @@ func main() {
 			err = s.Build()
 		}
 	case "serve":
-		addr := ":4321"
+		addr := defaultAddr
 		if len(os.Args) > 3 {
 			addr = os.Args[3]
 		}

@@ -18,9 +18,23 @@
     if (!index) index = await (await fetch(box.dataset.search)).json();
   };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const hl = (s, terms) => terms.reduce(
-    (acc, t) => acc.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'),
-    esc(s));
+  // Find matches on the raw text for all terms, merge overlaps, then escape
+  // and wrap in one pass, so a <mark> or an entity is never matched again.
+  const hl = (s, terms) => {
+    const low = s.toLowerCase(), ranges = [];
+    for (const t of terms) {
+      for (let i = low.indexOf(t); i !== -1; i = low.indexOf(t, i + t.length)) ranges.push([i, i + t.length]);
+    }
+    ranges.sort((a, b) => a[0] - b[0]);
+    let out = '', pos = 0;
+    for (const [a, b] of ranges) {
+      if (b <= pos) continue;
+      const st = Math.max(a, pos);
+      out += esc(s.slice(pos, st)) + '<mark>' + esc(s.slice(st, b)) + '</mark>';
+      pos = b;
+    }
+    return out + esc(s.slice(pos));
+  };
 
   // Every term must appear somewhere; title and heading hits rank higher.
   const search = (q) => {

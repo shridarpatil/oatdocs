@@ -63,12 +63,48 @@ func loadConfig(path string) (*Config, error) {
 		return filepath.Join(dir, p)
 	}
 	c.Content, c.Public, c.Out, c.Theme = abs(c.Content), abs(c.Public), abs(c.Out), abs(c.Theme)
+	if err := checkOut(c, dir); err != nil {
+		return nil, err
+	}
 
 	c.Base = "/" + strings.Trim(c.Base, "/")
 	if c.Base == "/" {
 		c.Base = ""
 	}
 	return c, nil
+}
+
+// checkOut refuses an out dir that would wipe sources: Build deletes Out
+// before swapping the new site in, and serve would rebuild forever if Out sat
+// inside a watched dir. Out may live inside the docs dir (the default
+// docs/dist), but not be it, contain it, or overlap content, public or theme.
+func checkOut(c *Config, dir string) error {
+	out, err := filepath.Abs(c.Out)
+	if err != nil {
+		return err
+	}
+	if d, err := filepath.Abs(dir); err == nil && (out == d || within(d, out)) {
+		return fmt.Errorf("out %s would delete the docs folder %s", c.Out, dir)
+	}
+	for _, src := range []string{c.Content, c.Public, c.Theme} {
+		if src == "" {
+			continue
+		}
+		a, err := filepath.Abs(src)
+		if err != nil {
+			return err
+		}
+		if out == a || within(a, out) || within(out, a) {
+			return fmt.Errorf("out %s overlaps %s", c.Out, src)
+		}
+	}
+	return nil
+}
+
+// within reports whether p is strictly inside dir.
+func within(p, dir string) bool {
+	rel, err := filepath.Rel(dir, p)
+	return err == nil && rel != "." && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 // defaultTitle names the site after the project: the docs dir's parent when

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"path"
@@ -27,7 +28,7 @@ func Serve(cfgPath, addr string) error {
 
 	// Base and Out are fixed for this run (changing them needs a restart);
 	// capture them before the watcher starts replacing s.
-	h, url := newHandler(s.Base, s.Out), "http://localhost"+addr+s.Base+"/"
+	h, url := newHandler(s.Base, s.Out), serveURL(addr, s.Base)
 
 	// Watch the config file and the inputs, never Out: every build would
 	// trigger the next.
@@ -109,4 +110,20 @@ func fingerprint(paths ...string) string {
 		})
 	}
 	return fmt.Sprint(n, ":", sum)
+}
+
+// defaultAddr listens on loopback only: a docs preview may hold unpublished
+// pages, so it shouldn't be reachable from the local network by default.
+const defaultAddr = "localhost:4321"
+
+// serveURL is the URL to print for a listen address.
+func serveURL(addr, base string) string {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return "http://" + addr + base + "/"
+	}
+	if host == "" {
+		host = "localhost"
+	}
+	return "http://" + net.JoinHostPort(host, port) + base + "/"
 }

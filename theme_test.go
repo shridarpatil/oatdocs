@@ -1,0 +1,90 @@
+package main
+
+import (
+	"bytes"
+	"html/template"
+	"io/fs"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestThemeOverlay(t *testing.T) {
+	dir := t.TempDir()
+	writeFiles(t, dir, map[string]string{"custom.css": "X", "extra.css": "Y"})
+	th, err := themeFS(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	def, err := themeFS("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := fs.ReadFile(th, "custom.css"); string(b) != "X" {
+		t.Errorf("custom.css = %q, want override", b)
+	}
+	if b, _ := fs.ReadFile(th, "extra.css"); string(b) != "Y" {
+		t.Errorf("extra.css not added")
+	}
+	a, _ := fs.ReadFile(th, "layout.html")
+	b, _ := fs.ReadFile(def, "layout.html")
+	if len(a) == 0 || !bytes.Equal(a, b) {
+		t.Errorf("layout.html not inherited from default")
+	}
+	for _, f := range []string{"style.css", "site.js", "oat.min.css", "oat.min.js"} {
+		if _, err := fs.Stat(th, f); err != nil {
+			t.Errorf("%s missing: %v", f, err)
+		}
+	}
+}
+
+func TestThemeMissingDir(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "nope")
+	if _, err := themeFS(dir); err == nil || !strings.Contains(err.Error(), dir) {
+		t.Fatalf("err = %v, want one naming %s", err, dir)
+	}
+}
+
+func TestLayoutContract(t *testing.T) {
+	th, err := themeFS("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tpl, err := template.ParseFS(th, "layout.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cur := &Page{Slug: "guide/start", URL: "/b/guide/start/", Title: "Start here", Description: "Lead",
+		HTML: "<p>Body</p>", TOC: []Heading{{"one", "One", 2}, {"two", "Two", 3}}}
+	next := &Page{Slug: "guide/next", URL: "/b/guide/next/", Title: "Next page"}
+	full := pageData{
+		Site: &Config{Title: "Proj", Base: "/b", Repo: "https://example.com/repo"},
+		Page: cur,
+		Nav: []navGroup{
+			{Items: []navItem{{Label: "Home", URL: "/b/"}}},
+			{Label: "Guide", Open: true, Items: []navItem{{Label: "Start here", URL: "/b/guide/start/", Current: true}}},
+		},
+		Next: next, Assets: "/b/_oatdocs", Home: "/b/", Favicon: "/b/favicon.svg",
+	}
+	var out bytes.Buffer
+	if err := tpl.Execute(&out, full); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Start here", `aria-current="page"`, "Next page", `href="/b/_oatdocs/oat.min.css"`,
+		`href="#one"`, "<p>Body</p>", `href="/b/favicon.svg"`, "https://example.com/repo"} {
+		if !strings.Contains(out.String(), s) {
+			t.Errorf("layout output missing %q", s)
+		}
+	}
+
+	bare := full
+	bare.Page = &Page{Title: "Bare", URL: "/b/x/"}
+	bare.Next, bare.Favicon, bare.Site = nil, "", &Config{Title: "Proj"}
+	out.Reset()
+	if err := tpl.Execute(&out, bare); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out.String(), "favicon") {
+		t.Errorf("favicon link rendered without a favicon")
+	}
+}

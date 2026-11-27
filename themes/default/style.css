@@ -1,0 +1,128 @@
+/* oatdocs default theme (Oat 0.6.2 vendored as oat.min.css/js): docs layout on top of Oat. Colors come from Oat's
+   tokens, so a theme's custom.css can restyle everything by overriding them. */
+
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+:root { --sidebar-width: 16rem; --toc-width: 13rem; --prose-width: 46rem; }
+
+body { background: var(--background); }
+
+nav[data-topnav] {
+  .brand { font-weight: 700; font-size: var(--text-5); color: var(--foreground); }
+  .spacer { flex: 1; }
+  button { cursor: pointer; }
+}
+
+/* Search */
+.search {
+  position: relative;
+  width: min(22rem, 45vw);
+  margin-inline-start: var(--space-6);
+  input { width: 100%; }
+  .results {
+    position: absolute; top: calc(100% + var(--space-1)); left: 0;
+    width: min(32rem, 90vw); max-height: 70vh; overflow-y: auto;
+    margin: 0; padding: var(--space-1); list-style: none;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-medium); box-shadow: var(--shadow-large);
+    li { margin: 0; }
+    a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-small); color: var(--foreground); }
+    a:is(:hover, [aria-selected]) { background: var(--accent); }
+    small { display: block; color: var(--muted-foreground); }
+    mark { background: color-mix(in srgb, var(--warning) 30%, transparent); color: inherit; }
+  }
+}
+
+/* Page: prose column + "On this page" */
+.doc {
+  display: flex;
+  gap: var(--space-10);
+  justify-content: center;
+  padding: var(--space-8) var(--space-6) var(--space-16);
+}
+.prose { width: 100%; max-width: var(--prose-width); min-width: 0; line-height: 1.7; }
+.prose > h1 { margin-top: 0; }
+.prose .lead { font-size: var(--text-5); color: var(--muted-foreground); }
+.prose :is(h2, h3) { margin-top: var(--space-10); scroll-margin-top: var(--space-16); }
+.prose h2 { padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
+.prose :is(p, ul, ol, table, pre, [role=alert], ot-tabs) { margin-block: var(--space-4); }
+.prose li + li { margin-top: var(--space-1); }
+.prose table { display: block; overflow-x: auto; font-size: var(--text-7); }
+.prose img { max-width: 100%; border-radius: var(--radius-medium); border: 1px solid var(--border); }
+
+.prose pre {
+  padding: var(--space-4);
+  overflow-x: auto;
+  font-size: var(--text-7);
+  line-height: 1.55;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+}
+.prose pre.chroma { background: var(--faint); }
+
+.toc {
+  position: sticky; top: var(--space-4); align-self: flex-start;
+  width: var(--toc-width); flex-shrink: 0;
+  font-size: var(--text-7);
+  small { color: var(--muted-foreground); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  ul { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+  li { margin: 0; }
+  li.l3 { padding-inline-start: var(--space-3); }
+  a { display: block; padding: var(--space-1) 0; color: var(--muted-foreground); text-decoration: none; }
+  a:hover, a.active { color: var(--foreground); }
+}
+@media (max-width: 1100px) { .toc { display: none; } }
+
+/* Callouts: Oat alerts lay children out in a row; docs need a column. */
+.prose [role=alert] { flex-direction: column; gap: 0; font-size: var(--text-6); }
+.prose [role=alert] > :first-child { margin-top: 0; }
+.prose [role=alert] > :last-child { margin-bottom: 0; }
+.prose [role=alert] :is(p, ul, ol, pre) { margin-block: var(--space-2); }
+.prose .callout-note { border-inline-start: 3px solid var(--primary); }
+
+/* Cards */
+.prose .cards {
+  display: grid; gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  margin-block: var(--space-6);
+}
+.prose .cards .card h4 { margin: 0 0 var(--space-2); }
+.prose a.linkcard {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  color: var(--foreground); text-decoration: none;
+  span { color: var(--muted-foreground); font-size: var(--text-7); }
+  &:hover { border-color: var(--ring); }
+}
+
+/* Steps: numbered rail on the first list inside .steps */
+.prose .steps > ol {
+  list-style: none; counter-reset: step; padding-inline-start: 0;
+  > li {
+    counter-increment: step; position: relative;
+    padding-inline-start: var(--space-12); padding-bottom: var(--space-4);
+    border-inline-start: 1px solid var(--border); margin-inline-start: var(--space-4);
+    &::before {
+      content: counter(step);
+      position: absolute; left: calc(-1 * var(--space-4)); top: 0;
+      width: var(--space-8); height: var(--space-8);
+      display: grid; place-items: center;
+      font-size: var(--text-7); font-weight: 600;
+      background: var(--secondary); border-radius: var(--radius-full);
+    }
+    &:last-child { border-inline-start-color: transparent; }
+  }
+}
+
+/* Prev / next */
+.pager {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);
+  margin-top: var(--space-16);
+  a { display: flex; flex-direction: column; color: var(--foreground); text-decoration: none; }
+  a:hover { border-color: var(--ring); }
+  .next { text-align: end; }
+  small { color: var(--muted-foreground); }
+}
+
+/* Make the selected tab obvious; Oat's default is subtle. */
+.prose ot-tabs [role=tab][aria-selected=true] { box-shadow: inset 0 -2px 0 var(--primary); }

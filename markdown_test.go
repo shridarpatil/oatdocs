@@ -1,6 +1,7 @@
 package main
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -85,8 +86,32 @@ func TestChromaCSS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(css, ".chroma") || !strings.Contains(css, ":root[data-theme=dark]") {
-		t.Errorf("chroma css missing light or dark rules")
+	if !strings.Contains(css, ".chroma") {
+		t.Errorf("chroma css has no .chroma rules")
+	}
+}
+
+// Code colours come from the theme's Oat variables, so code follows each
+// project's brand in light and dark, with no fixed palette.
+func TestChromaCSSFollowsTheme(t *testing.T) {
+	css, err := chromaCSS()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b|rgba?\(`).FindString(css); m != "" {
+		t.Errorf("fixed colour %q in chroma.css", m)
+	}
+	for class, v := range map[string]string{
+		"k": "--primary", "kd": "--primary", // keywords
+		"s": "--success", "s2": "--success", // strings
+		"m": "--warning", "mi": "--warning", // numbers
+		"c": "--muted-foreground", "c1": "--muted-foreground", // comments
+		"gd": "--danger", "gi": "--success", // diff lines
+	} {
+		re := regexp.MustCompile(`(?m)^\.chroma \.` + class + ` \{[^}]*var\(` + v + `\)`)
+		if !re.MatchString(css) {
+			t.Errorf(".chroma .%s should use var(%s)", class, v)
+		}
 	}
 }
 

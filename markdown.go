@@ -2,8 +2,10 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"html"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/alecthomas/chroma/v2"
@@ -107,7 +109,7 @@ type codeRenderer struct {
 }
 
 func newCodeRenderer() *codeRenderer {
-	return &codeRenderer{f: chromahtml.New(chromahtml.WithClasses(true)), style: styles.Get("github")}
+	return &codeRenderer{f: chromahtml.New(chromahtml.WithClasses(true)), style: styles.Fallback} // class mode: the style only drives class names; colours come from chromaCSS
 }
 
 func (r *codeRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
@@ -137,21 +139,63 @@ func (r *codeRenderer) render(w util.BufWriter, src []byte, n ast.Node, entering
 	return ast.WalkSkipChildren, r.f.Format(w, r.style, it)
 }
 
-// chromaCSS is the highlighting stylesheet: GitHub light by default and
-// GitHub dark under the theme's dark switch.
+// chromaCSS is the highlighting stylesheet. Instead of a fixed palette it
+// maps chroma's token types onto Oat's theme variables, so code follows each
+// project's brand (theme, preset or app tokens) in light and dark alike:
+// keywords and tags --primary, strings --success, numbers and constants
+// --warning, comments --muted-foreground, everything else --foreground.
 func chromaCSS() (string, error) {
-	f := chromahtml.New(chromahtml.WithClasses(true))
-	var light, dark bytes.Buffer
-	if err := f.WriteCSS(&light, styles.Get("github")); err != nil {
-		return "", err
+	var classes []string
+	for tt, class := range chroma.StandardTypes {
+		if class != "" && tokenStyle(tt) != "" {
+			classes = append(classes, class)
+		}
 	}
-	if err := f.WriteCSS(&dark, styles.Get("github-dark")); err != nil {
-		return "", err
+	sort.Strings(classes)
+	byClass := map[string]chroma.TokenType{}
+	for tt, class := range chroma.StandardTypes {
+		byClass[class] = tt
+	}
+
+	var b strings.Builder
+	b.WriteString(".chroma { color: var(--foreground); }\n")
+	for _, class := range classes {
+		fmt.Fprintf(&b, ".chroma .%s { %s }\n", class, tokenStyle(byClass[class]))
 	}
 	// Text a lexer can't parse (an HTTP request line in a json block, a
-	// placeholder like {id}) is an error token, which these styles paint
-	// white on red. In docs that is noise, so show it as plain text. Last, so
-	// it beats both the light and dark rules.
-	const neutralErr = "\n.chroma .err { color: inherit; background-color: transparent; }\n"
-	return light.String() + "\n:root[data-theme=dark] {\n" + dark.String() + "}\n" + neutralErr, nil
+	// placeholder like {id}) is an error token. In docs that is noise, so it
+	// reads as plain text. Last, so nothing above overrides it.
+	b.WriteString("\n.chroma .err { color: inherit; background-color: transparent; }\n")
+	return b.String(), nil
+}
+
+// tokenStyle is the CSS for one token type, "" to leave it plain.
+func tokenStyle(tt chroma.TokenType) string {
+	color := func(v string) string { return "color: var(" + v + ");" }
+	switch {
+	case tt == chroma.Error:
+		return ""
+	case tt == chroma.GenericDeleted:
+		return color("--danger")
+	case tt == chroma.GenericInserted:
+		return color("--success")
+	case tt == chroma.GenericHeading || tt == chroma.GenericSubheading:
+		return color("--primary") + " font-weight: 600;"
+	case tt == chroma.GenericEmph:
+		return "font-style: italic;"
+	case tt == chroma.GenericStrong:
+		return "font-weight: 600;"
+	case tt.InCategory(chroma.Comment):
+		return color("--muted-foreground") + " font-style: italic;"
+	case tt == chroma.KeywordConstant, tt == chroma.NameConstant, tt == chroma.NameAttribute:
+		return color("--warning")
+	case tt.InCategory(chroma.Keyword), tt == chroma.NameTag, tt == chroma.NameBuiltin,
+		tt == chroma.NameFunction, tt == chroma.NameClass:
+		return color("--primary")
+	case tt.InSubCategory(chroma.LiteralString):
+		return color("--success")
+	case tt.InSubCategory(chroma.LiteralNumber):
+		return color("--warning")
+	}
+	return ""
 }

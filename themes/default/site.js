@@ -8,6 +8,21 @@
     try { localStorage.setItem('oatdocs-theme', t); } catch (e) {}
   });
 
+  // Mark the "On this page" entry for the last heading scrolled past.
+  const tocLinks = [...document.querySelectorAll('.toc a[href^="#"]')];
+  const heads = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+  const scroller = document.querySelector('[data-sidebar-layout] > main');
+  if (heads.length && scroller) {
+    const spy = () => {
+      const top = scroller.getBoundingClientRect().top + 80;
+      let cur = heads[0];
+      for (const h of heads) if (h.getBoundingClientRect().top <= top) cur = h;
+      tocLinks.forEach((a) => a.classList.toggle('active', a.hash === '#' + cur.id));
+    };
+    scroller.addEventListener('scroll', spy, { passive: true });
+    spy();
+  }
+
   const box = document.querySelector('[data-search]');
   if (!box) return;
   const input = box.querySelector('input');

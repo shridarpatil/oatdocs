@@ -118,7 +118,7 @@ nav[data-topnav] {
   small { color: var(--muted-foreground); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
   ul { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
   li { margin: 0; }
-  li.l3 { padding-inline-start: var(--space-3); }
+  li.l3 a { padding-inline-start: var(--space-6); }
   a { display: block; padding: var(--space-1) 0; color: var(--muted-foreground); text-decoration: none; }
   a:hover, a.active { color: var(--foreground); }
 }
@@ -178,3 +178,23 @@ nav[data-topnav] {
 
 /* Make the selected tab obvious; Oat's default is subtle. */
 .prose ot-tabs [role=tab][aria-selected=true] { box-shadow: inset 0 -2px 0 var(--primary); }
+
+/* Reading surface: prose on the card colour, so code, tables and callouts
+   (on --faint/--secondary) stand out instead of grey on grey. */
+[data-sidebar-layout] > main { background: var(--card); }
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  font-size: 0.875em;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+.prose pre.chroma, .prose pre { background: var(--faint); }
+.prose thead th { background: var(--secondary); color: var(--foreground); font-weight: 600; }
+.prose a { color: var(--primary); text-underline-offset: 0.2em; }
+.prose a:hover { text-decoration-thickness: 2px; }
+
+/* "On this page": the section in view is marked like the active sidebar link. */
+.toc a { border-inline-start: 2px solid transparent; padding-inline-start: var(--space-3); margin-inline-start: -2px; }
+.toc ul { border-inline-start: 1px solid var(--border); }
+.toc a.active { color: var(--primary); border-inline-start-color: var(--primary); font-weight: 500; }

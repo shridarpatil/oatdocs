@@ -25,15 +25,18 @@
 <body>
 <div data-sidebar-layout>
   <nav data-topnav>
-    <button data-sidebar-toggle aria-label="Menu">☰</button>
-    <a href="{{.Home}}" class="brand">{{.Site.Title}}</a>
+    <div class="nav-start">
+      <button data-sidebar-toggle aria-label="Menu">☰</button>
+      <a href="{{.Home}}" class="brand">{{.Site.Title}}</a>
+    </div>
     <div class="search" data-search="{{.Assets}}/search.json">
       <input type="search" placeholder="Search docs  /" aria-label="Search docs" autocomplete="off">
       <ul class="results" hidden></ul>
     </div>
-    <span class="spacer"></span>
-    <button class="ghost" data-theme-toggle aria-label="Toggle dark mode">◐</button>
-    {{with .Site.Repo}}<a href="{{.}}" class="button ghost">GitHub</a>{{end}}
+    <div class="nav-end">
+      <button class="ghost" data-theme-toggle aria-label="Toggle dark mode">◐</button>
+      {{with .Site.Repo}}<a href="{{.}}" class="button ghost">GitHub</a>{{end}}
+    </div>
   </nav>
 
   <aside data-sidebar>

@@ -26,8 +26,14 @@ nav[data-topnav] {
     content: ""; width: 0.5rem; height: 0.5rem;
     border-radius: var(--radius-full); background: var(--primary);
   }
-  .spacer { flex: 1; }
   button { cursor: pointer; }
+
+  /* Three columns with equal outer tracks keep the search box centred on the
+     page whatever the brand and buttons measure. */
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 32rem) 1fr;
+  .nav-start, .nav-end { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .nav-end { justify-content: flex-end; }
 }
 
 [data-sidebar-layout] > aside[data-sidebar] {
@@ -62,12 +68,11 @@ nav[data-topnav] {
 /* Search */
 .search {
   position: relative;
-  width: min(22rem, 45vw);
-  margin-inline-start: var(--space-6);
+  width: 100%;
   input { width: 100%; }
   .results {
     position: absolute; top: calc(100% + var(--space-1)); left: 0;
-    width: min(32rem, 90vw); max-height: 70vh; overflow-y: auto;
+    width: 100%; min-width: min(24rem, 90vw); max-height: 70vh; overflow-y: auto;
     margin: 0; padding: var(--space-1); list-style: none;
     background: var(--card); border: 1px solid var(--border);
     border-radius: var(--radius-medium); box-shadow: var(--shadow-large);

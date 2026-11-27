@@ -8,7 +8,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"os"
 )
@@ -30,7 +29,11 @@ func main() {
 			err = s.Build()
 		}
 	case "serve":
-		err = errors.New("not implemented")
+		addr := ":4321"
+		if len(os.Args) > 3 {
+			addr = os.Args[3]
+		}
+		err = Serve(path, addr)
 	default:
 		usage()
 	}

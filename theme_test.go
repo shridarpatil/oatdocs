@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"io/fs"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -111,5 +112,21 @@ func TestLayoutIconsAreSVG(t *testing.T) {
 		if i < 0 || !strings.Contains(layout[i:i+400], "<svg") {
 			t.Errorf("%s button has no SVG icon", attr)
 		}
+	}
+}
+
+// Oat hides the menu button on wide screens with display: none; the docs
+// stylesheet must not set display on it (v0.2.0 did, showing an empty box).
+func TestStyleLeavesMenuButtonDisplayToOat(t *testing.T) {
+	th, err := themeFS("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(string(th["style.css"]), "")
+	if regexp.MustCompile(`(?m)^\s*button\s*\{[^}]*display`).MatchString(css) {
+		t.Errorf("a bare button rule sets display, overriding Oat's menu-button visibility")
+	}
+	if regexp.MustCompile(`data-sidebar-toggle[^{]*\{[^}]*display`).MatchString(css) {
+		t.Errorf("style.css sets display on the menu button")
 	}
 }

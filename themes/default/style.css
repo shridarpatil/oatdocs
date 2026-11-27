@@ -10,7 +10,10 @@ body { background: var(--background); }
 
 nav[data-topnav] {
   .brand { font-weight: 700; font-size: var(--text-5); color: var(--foreground); }
-  button { cursor: pointer; display: inline-flex; align-items: center; }
+  button { cursor: pointer; }
+  /* Centre the SVG icon. Only the theme toggle: Oat shows and hides the menu
+     button (data-sidebar-toggle) by width, and a display here would override it. */
+  [data-theme-toggle] { display: inline-flex; align-items: center; }
 
   /* Three columns with equal outer tracks keep the search box centred on the
      page whatever the brand and buttons measure. */

@@ -22,6 +22,17 @@ at it:
 }
 ```
 
+The paths above are an example. Each entry is the path to a stylesheet, relative to the folder
+holding `site.json`, so use wherever your app keeps its styles, under any name:
+
+| App stylesheet | Entry in `docs/site.json` |
+|---|---|
+| `frontend/src/assets/theme.css` | `"../frontend/src/assets/theme.css"` |
+| `web/src/oat-theme.css` | `"../web/src/oat-theme.css"` |
+| `ui/styles/brand.css` | `"../ui/styles/brand.css"` |
+
+If a path is wrong, the build stops and names the path it couldn't find.
+
 - **`tokens`** reads an app stylesheet and keeps only what a theme is made of: the `--…`
   variables and `color-scheme` set on `:root` or `html` (including `html[data-theme="dark"]`
   and inside `@media`), plus `@font-face` rules. The app's own component and layout rules are

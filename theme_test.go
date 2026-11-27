@@ -65,13 +65,15 @@ func TestLayoutContract(t *testing.T) {
 			{Label: "Guide", Open: true, Items: []navItem{{Label: "Start here", URL: "/b/guide/start/", Current: true}}},
 		},
 		Next: next, Assets: "/b/_oatdocs", Home: "/b/", Favicon: "/b/favicon.svg",
+		CSS: []string{"/b/_oatdocs/css/1/theme.css"},
 	}
 	var out bytes.Buffer
 	if err := tpl.Execute(&out, full); err != nil {
 		t.Fatal(err)
 	}
 	for _, s := range []string{"Start here", `aria-current="page"`, "Next page", `href="/b/_oatdocs/oat.min.css"`,
-		`href="#one"`, "<p>Body</p>", `href="/b/favicon.svg"`, "https://example.com/repo"} {
+		`href="#one"`, "<p>Body</p>", `href="/b/favicon.svg"`, "https://example.com/repo",
+		`href="/b/_oatdocs/css/1/theme.css"`} {
 		if !strings.Contains(out.String(), s) {
 			t.Errorf("layout output missing %q", s)
 		}

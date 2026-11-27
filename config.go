@@ -11,15 +11,16 @@ import (
 // Config is a project's site.json. Every field is optional; paths are
 // relative to the config's directory and made absolute by loadConfig.
 type Config struct {
-	Title       string  `json:"title"`
-	Description string  `json:"description"`
-	Base        string  `json:"base"` // URL prefix: "" for a root site, else "/x" with no trailing slash
-	Repo        string  `json:"repo"`
-	Content     string  `json:"content"`
-	Public      string  `json:"public"`
-	Out         string  `json:"out"`
-	Theme       string  `json:"theme"`
-	Sidebar     []Group `json:"sidebar"`
+	Title       string   `json:"title"`
+	Description string   `json:"description"`
+	Base        string   `json:"base"` // URL prefix: "" for a root site, else "/x" with no trailing slash
+	Repo        string   `json:"repo"`
+	Content     string   `json:"content"`
+	Public      string   `json:"public"`
+	Out         string   `json:"out"`
+	Theme       string   `json:"theme"`
+	CSS         []string `json:"css"` // extra stylesheets linked after the theme, e.g. a project's own app theme
+	Sidebar     []Group  `json:"sidebar"`
 }
 
 // Group is one sidebar section.
@@ -63,6 +64,9 @@ func loadConfig(path string) (*Config, error) {
 		return filepath.Join(dir, p)
 	}
 	c.Content, c.Public, c.Out, c.Theme = abs(c.Content), abs(c.Public), abs(c.Out), abs(c.Theme)
+	for i, f := range c.CSS {
+		c.CSS[i] = abs(f)
+	}
 	if err := checkOut(c, dir); err != nil {
 		return nil, err
 	}

@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="{{.Assets}}/chroma.css">
 <link rel="stylesheet" href="{{.Assets}}/style.css">
 <link rel="stylesheet" href="{{.Assets}}/custom.css">
+{{range .CSS}}<link rel="stylesheet" href="{{.}}">
+{{end}}
 <script src="{{.Assets}}/oat.min.js" defer></script>
 <script src="{{.Assets}}/site.js" defer></script>
 </head>

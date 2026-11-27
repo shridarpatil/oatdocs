@@ -37,7 +37,13 @@ func Serve(cfgPath, addr string) error {
 		cfgFile = filepath.Join(cfgPath, "site.json")
 	}
 	go func() {
-		watched := func(s *Site) []string { return []string{cfgFile, s.Content, s.Public, s.Theme} }
+		watched := func(s *Site) []string {
+			w := []string{cfgFile, s.Content, s.Public, s.Theme}
+			for _, f := range s.CSS {
+				w = append(w, filepath.Dir(f)) // the stylesheet and the fonts it loads
+			}
+			return w
+		}
 		last := fingerprint(watched(s)...)
 		for range time.Tick(500 * time.Millisecond) {
 			fp := fingerprint(watched(s)...)

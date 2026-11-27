@@ -63,6 +63,7 @@ Every key is optional. Paths are relative to `site.json`.
 | `public` | `public` | |
 | `out` | `dist` | |
 | `theme` | | Folder of theme overrides. |
+| `css` | | Extra stylesheets, linked after the theme in this order: `["../web/src/fonts.css", "../web/src/theme.css"]`. Each is copied with the local files it loads via `url(...)` (fonts, images), so a project can use its app's theme as-is. A missing file fails the build. |
 | `sidebar` | generated | `[{"label", "collapsed", "items": [{"label", "slug"}]}]`. The build fails if a slug has no page. |
 
 ### Front matter
@@ -142,6 +143,15 @@ needs a `custom.css`:
 
 Every theme file except `layout.html` is published under `<base>/_oatdocs/`.
 
+To reuse an app's own theme without copying it, list its stylesheets in `site.json` instead:
+
+```json
+{ "css": ["../frontend/src/assets/fonts.css", "../frontend/src/assets/theme.css"] }
+```
+
+They load after `custom.css`, so their Oat tokens win, and fonts referenced with relative
+`url(...)` paths are published alongside.
+
 `layout.html` is a Go `html/template`. It receives the data below. Themes depend on this
 contract, so changing it is a breaking change.
 
@@ -154,6 +164,7 @@ contract, so changing it is a breaking change.
 | `.Assets` | `<base>/_oatdocs` |
 | `.Home` | `<base>/` |
 | `.Favicon` | `<base>/favicon.svg` when `public/favicon.svg` exists, otherwise `""` |
+| `.CSS` | URLs of the `site.json` `css` stylesheets, in order |
 
 Content, the sidebar, code highlighting and prev/next links are static HTML. Search, tabs, the
 theme toggle and the mobile menu need JavaScript.

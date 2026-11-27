@@ -7,7 +7,9 @@ import (
 	"html/template"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/yuin/goldmark"
@@ -76,6 +78,15 @@ func (s *Site) writeSite(dir string, tpl *template.Template, pages map[string]*P
 		if _, err := os.Stat(filepath.Join(s.Public, "favicon.svg")); err == nil {
 			base.Favicon = s.Base + "/favicon.svg"
 		}
+	}
+
+	// Extra stylesheets go in before any page renders, so their URLs are known.
+	for i, f := range s.CSS {
+		u, err := copyStylesheet(f, filepath.Join(dir, "_oatdocs", "css", strconv.Itoa(i+1)))
+		if err != nil {
+			return err
+		}
+		base.CSS = append(base.CSS, s.Base+"/_oatdocs/css/"+strconv.Itoa(i+1)+"/"+u)
 	}
 
 	render := func(path string, d pageData) error {
@@ -164,4 +175,44 @@ func writeSearchIndex(path string, pages map[string]*Page) error {
 		return err
 	}
 	return writeFile(path, b)
+}
+
+// cssURLRe matches url(...) in a stylesheet, quoted or not.
+var cssURLRe = regexp.MustCompile(`url\(\s*(?:'([^']*)'|"([^"]*)"|([^)\s]*))\s*\)`)
+
+// copyStylesheet copies a site.json "css" file into dir together with the
+// local files it references through url(...) (fonts, images), keeping their
+// paths relative to the stylesheet so the references still resolve. It
+// returns the stylesheet's file name. Remote, data: and root-absolute URLs
+// are left alone; a reference that climbs out of the stylesheet's folder is
+// refused, since it has no place under dir.
+func copyStylesheet(path, dir string) (string, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("css: %w", err)
+	}
+	for _, m := range cssURLRe.FindAllStringSubmatch(string(b), -1) {
+		raw := m[1] + m[2] + m[3]
+		if raw == "" || strings.HasPrefix(raw, "data:") || strings.HasPrefix(raw, "/") ||
+			strings.HasPrefix(raw, "#") || strings.Contains(raw, "://") {
+			continue
+		}
+		rel := raw
+		if i := strings.IndexAny(rel, "?#"); i >= 0 {
+			rel = rel[:i]
+		}
+		rel = filepath.Clean(filepath.FromSlash(rel))
+		if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return "", fmt.Errorf("%s: url(%s) points outside the stylesheet's folder", path, raw)
+		}
+		asset, err := os.ReadFile(filepath.Join(filepath.Dir(path), rel))
+		if err != nil {
+			return "", fmt.Errorf("%s: url(%s): %w", path, raw, err)
+		}
+		if err := writeFile(filepath.Join(dir, rel), asset); err != nil {
+			return "", err
+		}
+	}
+	name := filepath.Base(path)
+	return name, writeFile(filepath.Join(dir, name), b)
 }

@@ -21,9 +21,10 @@ type pageData struct {
 	Page       *Page
 	Nav        []navGroup
 	Prev, Next *Page
-	Assets     string // URL prefix of theme assets: base + "/_oatdocs"
-	Home       string // site root URL: base + "/"
-	Favicon    string // favicon URL, "" when the project has none
+	Assets     string   // URL prefix of theme assets: base + "/_oatdocs"
+	Home       string   // site root URL: base + "/"
+	Favicon    string   // favicon URL, "" when the project has none
+	CSS        []string // URLs of site.json "css" stylesheets, linked after custom.css
 }
 
 // themeFiles is a theme as path → contents: the embedded default overlaid by

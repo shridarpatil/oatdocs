@@ -1,0 +1,6 @@
+{
+  "title": "oatdocs",
+  "description": "A small Go docs generator styled with Oat. No npm.",
+  "base": "/oatdocs",
+  "repo": "https://github.com/shridarpatil/oatdocs"
+}

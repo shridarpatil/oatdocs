@@ -1,5 +1,7 @@
 # oatdocs
 
+**Documentation:** https://shridarpatil.github.io/oatdocs/ (built with oatdocs).
+
 A small static documentation generator for Go projects. It turns a folder of Markdown into a
 docs site styled with [Oat](https://oat.ink): sidebar, "On this page", code highlighting,
 light/dark mode, search, prev/next links. The output is plain static files for GitHub Pages or

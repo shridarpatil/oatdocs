@@ -8,10 +8,55 @@
 
 body { background: var(--background); }
 
+/* App shell: card-coloured top bar and sidebar separated by borders, muted
+   links, and an active link marked by a raised background, a --primary bar and
+   weight. Built only from Oat tokens, so a project theme recolours it. Unlayered,
+   so these beat Oat's @layer components sidebar defaults (which mark the
+   current link with --accent, a hover tint many themes keep near-invisible). */
 nav[data-topnav] {
-  .brand { font-weight: 700; font-size: var(--text-5); color: var(--foreground); }
+  height: 3.5rem;
+  padding-block: 0;
+  background: var(--card);
+  box-shadow: none;
+  .brand {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    font-weight: 600; font-size: var(--text-5); letter-spacing: -0.02em; color: var(--foreground);
+  }
+  .brand::before {
+    content: ""; width: 0.5rem; height: 0.5rem;
+    border-radius: var(--radius-full); background: var(--primary);
+  }
   .spacer { flex: 1; }
   button { cursor: pointer; }
+}
+
+[data-sidebar-layout] > aside[data-sidebar] {
+  background: var(--card);
+  box-shadow: none;
+
+  > nav {
+    padding: var(--space-3);
+    a {
+      position: relative;
+      align-items: center;
+      min-height: 2.25rem;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-medium);
+      color: var(--muted-foreground);
+      transition: color var(--transition-fast), background-color var(--transition-fast);
+    }
+    a:hover { color: var(--foreground); background: color-mix(in srgb, var(--secondary) 60%, transparent); }
+    a[aria-current] { color: var(--foreground); background: var(--secondary); font-weight: 500; }
+    a[aria-current]::before {
+      content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 0.125rem; height: 1.25rem; border-radius: var(--radius-full); background: var(--primary);
+    }
+    summary {
+      color: var(--foreground); font-size: var(--text-7); font-weight: 600;
+      padding-inline: var(--space-3);
+    }
+    details { margin-top: var(--space-2); }
+  }
 }
 
 /* Search */

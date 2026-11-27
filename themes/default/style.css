@@ -172,8 +172,6 @@ nav[data-topnav] {
   display: inline-flex; align-items: center; padding: var(--space-1);
   color: var(--muted-foreground); background: var(--card);
   border: 1px solid var(--border); border-radius: var(--radius-small);
-  opacity: 0; transition: opacity var(--transition-fast);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 }
-.prose .code-block:hover .copy, .prose .code-block .copy:focus-visible { opacity: 1; }
-.prose .code-block .copy:hover { color: var(--foreground); }
-@media (hover: none) { .prose .code-block .copy { opacity: 1; } }
+.prose .code-block .copy:hover { color: var(--foreground); border-color: var(--ring); }

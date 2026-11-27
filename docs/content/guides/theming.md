@@ -8,7 +8,28 @@ oatdocs' layout styles never hard-code a colour. They use [Oat](https://oat.ink)
 variables, such as `--primary`, `--card`, `--secondary` and `--font-sans`. Set those variables
 and the whole site follows: the sidebar, links, code, tables and the "On this page" highlight.
 
-There are three ways to set them, from least to most effort.
+There are four ways to set them, from least to most effort.
+
+## Pick a preset
+
+For a project without its own Oat theme, pick one of the presets built into oatdocs. They are
+[Oat's own demo themes](https://oat.ink/demo/), each with light and dark values:
+
+```json
+{ "preset": "blue" }
+```
+
+| Preset | Brand colour | Greys |
+|---|---|---|
+| `slate` | near-black | cool |
+| `stone` | near-black | warm |
+| `rose` | rose | neutral |
+| `blue` | blue | neutral |
+| `green` | green | neutral |
+| `orange` | orange | neutral |
+
+Leave `preset` out for Oat's default. An unknown name stops the build and lists the valid ones.
+A preset only sets variables, so you can still change any of them in `custom.css`.
 
 ## Use your app's theme
 
@@ -91,8 +112,22 @@ Each page links its stylesheets in this order, so later ones win:
 1. `oat.min.css`: Oat's defaults
 2. `chroma.css`: code highlighting
 3. `style.css`: the docs layout
-4. `custom.css`: your theme folder's variables
-5. each `css` file, then each `tokens` file, in the order listed in `site.json`
+4. `preset.css`: the preset, if one is set
+5. `custom.css`: your theme folder's variables
+6. each `css` file, then each `tokens` file, in the order listed in `site.json`
+
+## Loading Oat from a CDN
+
+Oat's CSS and JavaScript are built into oatdocs and published with your site. To load them from
+jsDelivr instead, set:
+
+```json
+{ "oat": "cdn" }
+```
+
+Each link carries an integrity hash computed from oatdocs' own copy of Oat, so browsers refuse a
+CDN file that doesn't match it byte for byte. The default, `"bundled"`, keeps the site free of
+third-party requests and works offline.
 
 ## Dark mode
 

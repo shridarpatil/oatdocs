@@ -65,6 +65,8 @@ Every key is optional. Paths are relative to `site.json`.
 | `public` | `public` | |
 | `out` | `dist` | |
 | `theme` | | Folder of theme overrides. |
+| `preset` | | Built-in colour preset (Oat's demo themes): `slate`, `stone`, `rose`, `blue`, `green`, `orange`. |
+| `oat` | `bundled` | `cdn` loads Oat from jsDelivr with integrity hashes instead of publishing it. |
 | `tokens` | | App stylesheets to take only the theme from: custom properties (`--…`) and `color-scheme` set on `:root`/`html` (incl. `html[data-theme="dark"]`, inside `@media`), plus `@font-face`. The app's component and layout rules are dropped. Linked after `css`. |
 | `css` | | Extra stylesheets, linked after the theme in this order: `["../web/src/fonts.css", "../web/src/theme.css"]`. Each is copied with the local files it loads via `url(...)` (fonts, images), so a project can use its app's theme as-is. A missing file fails the build. |
 | `sidebar` | generated | `[{"label", "collapsed", "items": [{"label", "slug"}]}]`. The build fails if a slug has no page. |
@@ -169,7 +171,9 @@ contract, so changing it is a breaking change.
 | `.Assets` | `<base>/_oatdocs` |
 | `.Home` | `<base>/` |
 | `.Favicon` | `<base>/favicon.svg` when `public/favicon.svg` exists, otherwise `""` |
-| `.CSS` | URLs of the `site.json` `css` stylesheets, in order |
+| `.CSS` | URLs of the `site.json` `css` then `tokens` stylesheets, in order |
+| `.Preset` | URL of the preset stylesheet, or `""` |
+| `.OatCSS`, `.OatJS` | Oat's files: `.URL`, and `.Integrity` when loaded from the CDN |
 
 Content, the sidebar, code highlighting and prev/next links are static HTML. Search, tabs, the
 theme toggle and the mobile menu need JavaScript.

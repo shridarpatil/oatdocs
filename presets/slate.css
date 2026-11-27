@@ -1,0 +1,27 @@
+/* oatdocs preset "slate": Oat's "Slate" demo theme, copied from
+   https://github.com/knadh/oat/blob/master/docs/static/demo.css
+   (Oat, MIT License, Copyright (c) 2026 Kailash Nadh). */
+:root {
+  --background: light-dark(#f8fafc, #020817);
+  --foreground: light-dark(#0f172a, #f8fafc);
+  --card: light-dark(#fff, #0f172a);
+  --card-foreground: light-dark(#0f172a, #f8fafc);
+  --primary: light-dark(#0f172a, #f8fafc);
+  --primary-foreground: light-dark(#f8fafc, #0f172a);
+  --secondary: light-dark(#f1f5f9, #1e293b);
+  --secondary-foreground: light-dark(#0f172a, #f8fafc);
+  --muted: light-dark(#f1f5f9, #1e293b);
+  --muted-foreground: light-dark(#64748b, #94a3b8);
+  --faint: light-dark(#f8fafc, #131c2e);
+  --faint-foreground: light-dark(#94a3b8, #64748b);
+  --accent: light-dark(#f1f5f9, #1e293b);
+  --danger: light-dark(#d32f2f, #f4807b);
+  --danger-foreground: light-dark(#fafafa, #0f172a);
+  --success: light-dark(#008032, #6cc070);
+  --success-foreground: light-dark(#fafafa, #0f172a);
+  --warning: light-dark(#a65b00, #f0a030);
+  --warning-foreground: #0f172a;
+  --border: light-dark(#cbd5e1, #334155);
+  --input: light-dark(#cbd5e1, #334155);
+  --ring: light-dark(#0f172a, #cbd5e1);
+}

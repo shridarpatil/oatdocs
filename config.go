@@ -22,6 +22,8 @@ type Config struct {
 	CSS         []string `json:"css"`    // extra stylesheets linked after the theme, as-is
 	Tokens      []string `json:"tokens"` // app stylesheets to take only theme variables and @font-face from
 	Sidebar     []Group  `json:"sidebar"`
+	Preset      string   `json:"preset"` // built-in colour preset (Oat's demo themes), "" for Oat's default
+	Oat         string   `json:"oat"`    // "bundled" (default) or "cdn"
 }
 
 // Group is one sidebar section.
@@ -70,6 +72,11 @@ func loadConfig(path string) (*Config, error) {
 	}
 	for i, f := range c.Tokens {
 		c.Tokens[i] = abs(f)
+	}
+	switch c.Oat {
+	case "", "bundled", "cdn":
+	default:
+		return nil, fmt.Errorf(`oat: unknown value %q (use "bundled" or "cdn")`, c.Oat)
 	}
 	if err := checkOut(c, dir); err != nil {
 		return nil, err

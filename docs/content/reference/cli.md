@@ -15,13 +15,13 @@ current folder.
 Run oatdocs with `go run` so each project pins its own version:
 
 ```bash
-go run github.com/shridarpatil/oatdocs@v0.1.2 build docs
+go run github.com/shridarpatil/oatdocs@v0.2.0 build docs
 ```
 
 Or install it once:
 
 ```bash
-go install github.com/shridarpatil/oatdocs@v0.1.2
+go install github.com/shridarpatil/oatdocs@v0.2.0
 oatdocs serve docs
 ```
 

@@ -72,12 +72,26 @@ func (s *Site) Build() error {
 	return os.Rename(tmp, s.Out)
 }
 
-func (s *Site) writeSite(dir string, tpl *template.Template, pages map[string]*Page, groups []Group) error {
+func (s *Site) writeSite(dir string, tpl *template.Template, pages map[string]*Page, groups []Group) (err error) {
 	base := pageData{Site: s.Config, Assets: s.Base + "/_oatdocs", Home: s.Base + "/"}
 	if s.Public != "" {
 		if _, err := os.Stat(filepath.Join(s.Public, "favicon.svg")); err == nil {
 			base.Favicon = s.Base + "/favicon.svg"
 		}
+	}
+
+	if base.OatCSS, base.OatJS, err = oatAssets(s.Oat == "cdn", base.Assets); err != nil {
+		return err
+	}
+	if s.Preset != "" {
+		css, err := presetCSS(s.Preset)
+		if err != nil {
+			return err
+		}
+		if err := writeFile(filepath.Join(dir, "_oatdocs", "preset.css"), css); err != nil {
+			return err
+		}
+		base.Preset = base.Assets + "/preset.css"
 	}
 
 	// Extra stylesheets go in before any page renders, so their URLs are known.
@@ -135,7 +149,7 @@ func (s *Site) writeSite(dir string, tpl *template.Template, pages map[string]*P
 	}
 
 	assets := filepath.Join(dir, "_oatdocs")
-	if err := s.theme.writeTo(assets); err != nil {
+	if err := s.theme.writeTo(assets, s.Oat == "cdn"); err != nil {
 		return err
 	}
 	css, err := chromaCSS()

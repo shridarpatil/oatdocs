@@ -1,0 +1,27 @@
+/* oatdocs preset "rose": Oat's "Rose" demo theme, copied from
+   https://github.com/knadh/oat/blob/master/docs/static/demo.css
+   (Oat, MIT License, Copyright (c) 2026 Kailash Nadh). */
+:root {
+  --background: light-dark(#fff, #0c0507);
+  --foreground: light-dark(#09090b, #fafafa);
+  --card: light-dark(#fff, #190a10);
+  --card-foreground: light-dark(#09090b, #fafafa);
+  --primary: light-dark(#e11d48, #fb7185);
+  --primary-foreground: light-dark(#fff, #1c0511);
+  --secondary: light-dark(#fff1f2, #2a1520);
+  --secondary-foreground: light-dark(#9f1239, #fda4af);
+  --muted: light-dark(#fff1f2, #2a1520);
+  --muted-foreground: light-dark(#71717a, #a1a1aa);
+  --faint: light-dark(#fff5f6, #140a0f);
+  --faint-foreground: light-dark(#a1a1aa, #71717a);
+  --accent: light-dark(#ffe4e6, #3b1525);
+  --danger: light-dark(#d32f2f, #f4807b);
+  --danger-foreground: light-dark(#fafafa, #18181b);
+  --success: light-dark(#008032, #6cc070);
+  --success-foreground: light-dark(#fafafa, #18181b);
+  --warning: light-dark(#a65b00, #f0a030);
+  --warning-foreground: #09090b;
+  --border: light-dark(#fecdd3, #4a1d30);
+  --input: light-dark(#fecdd3, #4a1d30);
+  --ring: light-dark(#e11d48, #fb7185);
+}

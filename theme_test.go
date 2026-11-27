@@ -65,7 +65,9 @@ func TestLayoutContract(t *testing.T) {
 			{Label: "Guide", Open: true, Items: []navItem{{Label: "Start here", URL: "/b/guide/start/", Current: true}}},
 		},
 		Next: next, Assets: "/b/_oatdocs", Home: "/b/", Favicon: "/b/favicon.svg",
-		CSS: []string{"/b/_oatdocs/css/1/theme.css"},
+		CSS:    []string{"/b/_oatdocs/css/1/theme.css"},
+		OatCSS: oatAsset{URL: "/b/_oatdocs/oat.min.css"}, OatJS: oatAsset{URL: "/b/_oatdocs/oat.min.js"},
+		Preset: "/b/_oatdocs/preset.css",
 	}
 	var out bytes.Buffer
 	if err := tpl.Execute(&out, full); err != nil {
@@ -73,7 +75,7 @@ func TestLayoutContract(t *testing.T) {
 	}
 	for _, s := range []string{"Start here", `aria-current="page"`, "Next page", `href="/b/_oatdocs/oat.min.css"`,
 		`href="#one"`, "<p>Body</p>", `href="/b/favicon.svg"`, "https://example.com/repo",
-		`href="/b/_oatdocs/css/1/theme.css"`} {
+		`href="/b/_oatdocs/css/1/theme.css"`, `href="/b/_oatdocs/preset.css"`, `src="/b/_oatdocs/oat.min.js"`} {
 		if !strings.Contains(out.String(), s) {
 			t.Errorf("layout output missing %q", s)
 		}

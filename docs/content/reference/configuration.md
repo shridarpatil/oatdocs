@@ -17,6 +17,8 @@ folder holding `site.json`.
   "public": "public",
   "out": "dist",
   "theme": "theme",
+  "preset": "blue",
+  "oat": "bundled",
   "css": ["../web/src/fonts.css"],
   "tokens": ["../web/src/theme.css"],
   "sidebar": []
@@ -33,6 +35,8 @@ folder holding `site.json`.
 | `public` | `public` | Files copied as-is to the root of the site. |
 | `out` | `dist` | Where the built site goes. |
 | `theme` | | A folder of files that replace parts of the built-in theme. See [Theming](/oatdocs/guides/theming/). |
+| `preset` | | A built-in colour preset: `slate`, `stone`, `rose`, `blue`, `green` or `orange`. See [Theming](/oatdocs/guides/theming/#pick-a-preset). |
+| `oat` | `bundled` | `bundled` publishes Oat with the site; `cdn` loads it from jsDelivr with integrity hashes. |
 | `css` | | Stylesheets linked as-is, after the theme. |
 | `tokens` | | App stylesheets to take only theme variables and `@font-face` rules from. |
 | `sidebar` | generated | A hand-written sidebar. See [Sidebar](/oatdocs/guides/sidebar/). |
@@ -48,6 +52,7 @@ The build stops with an error, before anything is written, when:
 - two files map to the same URL
 - a page's `order` isn't a whole number
 - a `css` or `tokens` file, or a font it loads, is missing
+- `preset` names a preset that doesn't exist, or `oat` is not `bundled` or `cdn`
 - a file in `public/` has the same path as a generated page
 
 A failed build leaves the previous output in place.

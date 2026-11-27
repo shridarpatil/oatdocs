@@ -23,6 +23,8 @@ change to them is a breaking change and is noted in the release.
 | `.Home` | The site's root URL: `<base>/`. |
 | `.Favicon` | `<base>/favicon.svg` when `public/favicon.svg` exists, otherwise empty. |
 | `.CSS` | The URLs of the `css` and `tokens` stylesheets, in the order they should be linked. |
+| `.Preset` | The URL of the preset stylesheet, or empty. |
+| `.OatCSS`, `.OatJS` | Oat's files, each with `.URL` and `.Integrity` (set only when loading from the CDN). |
 
 ## A minimal layout
 
@@ -32,8 +34,9 @@ change to them is a breaking change and is noted in the release.
 <head>
   <meta charset="utf-8">
   <title>{{.Page.Title}} | {{.Site.Title}}</title>
-  <link rel="stylesheet" href="{{.Assets}}/oat.min.css">
+  <link rel="stylesheet" href="{{.OatCSS.URL}}"{{with .OatCSS.Integrity}} integrity="{{.}}" crossorigin="anonymous"{{end}}>
   <link rel="stylesheet" href="{{.Assets}}/chroma.css">
+  {{with .Preset}}<link rel="stylesheet" href="{{.}}">{{end}}
   <link rel="stylesheet" href="{{.Assets}}/custom.css">
   {{range .CSS}}<link rel="stylesheet" href="{{.}}">{{end}}
 </head>

@@ -81,12 +81,20 @@ func (s *Site) writeSite(dir string, tpl *template.Template, pages map[string]*P
 	}
 
 	// Extra stylesheets go in before any page renders, so their URLs are known.
-	for i, f := range s.CSS {
-		u, err := copyStylesheet(f, filepath.Join(dir, "_oatdocs", "css", strconv.Itoa(i+1)))
-		if err != nil {
-			return err
+	// Token files follow the full ones so their variables win.
+	for _, set := range []struct {
+		kind   string
+		files  []string
+		tokens bool
+	}{{"css", s.CSS, false}, {"tokens", s.Tokens, true}} {
+		for i, f := range set.files {
+			sub := set.kind + "/" + strconv.Itoa(i+1)
+			u, err := copyStylesheet(f, filepath.Join(dir, "_oatdocs", filepath.FromSlash(sub)), set.tokens)
+			if err != nil {
+				return err
+			}
+			base.CSS = append(base.CSS, s.Base+"/_oatdocs/"+sub+"/"+u)
 		}
-		base.CSS = append(base.CSS, s.Base+"/_oatdocs/css/"+strconv.Itoa(i+1)+"/"+u)
 	}
 
 	render := func(path string, d pageData) error {
@@ -180,16 +188,20 @@ func writeSearchIndex(path string, pages map[string]*Page) error {
 // cssURLRe matches url(...) in a stylesheet, quoted or not.
 var cssURLRe = regexp.MustCompile(`url\(\s*(?:'([^']*)'|"([^"]*)"|([^)\s]*))\s*\)`)
 
-// copyStylesheet copies a site.json "css" file into dir together with the
-// local files it references through url(...) (fonts, images), keeping their
+// copyStylesheet copies a site.json "css" file (or, with tokensOnly, just its
+// theme variables and @font-face rules, see extractTokens) into dir together
+// with the local files it references through url(...) (fonts, images), keeping their
 // paths relative to the stylesheet so the references still resolve. It
 // returns the stylesheet's file name. Remote, data: and root-absolute URLs
 // are left alone; a reference that climbs out of the stylesheet's folder is
 // refused, since it has no place under dir.
-func copyStylesheet(path, dir string) (string, error) {
+func copyStylesheet(path, dir string, tokensOnly bool) (string, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return "", fmt.Errorf("css: %w", err)
+	}
+	if tokensOnly {
+		b = []byte(extractTokens(string(b)))
 	}
 	for _, m := range cssURLRe.FindAllStringSubmatch(string(b), -1) {
 		raw := m[1] + m[2] + m[3]

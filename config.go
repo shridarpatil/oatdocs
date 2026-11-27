@@ -19,7 +19,8 @@ type Config struct {
 	Public      string   `json:"public"`
 	Out         string   `json:"out"`
 	Theme       string   `json:"theme"`
-	CSS         []string `json:"css"` // extra stylesheets linked after the theme, e.g. a project's own app theme
+	CSS         []string `json:"css"`    // extra stylesheets linked after the theme, as-is
+	Tokens      []string `json:"tokens"` // app stylesheets to take only theme variables and @font-face from
 	Sidebar     []Group  `json:"sidebar"`
 }
 
@@ -66,6 +67,9 @@ func loadConfig(path string) (*Config, error) {
 	c.Content, c.Public, c.Out, c.Theme = abs(c.Content), abs(c.Public), abs(c.Out), abs(c.Theme)
 	for i, f := range c.CSS {
 		c.CSS[i] = abs(f)
+	}
+	for i, f := range c.Tokens {
+		c.Tokens[i] = abs(f)
 	}
 	if err := checkOut(c, dir); err != nil {
 		return nil, err

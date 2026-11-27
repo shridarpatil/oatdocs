@@ -39,7 +39,7 @@ func Serve(cfgPath, addr string) error {
 	go func() {
 		watched := func(s *Site) []string {
 			w := []string{cfgFile, s.Content, s.Public, s.Theme}
-			for _, f := range s.CSS {
+			for _, f := range append(append([]string{}, s.CSS...), s.Tokens...) {
 				w = append(w, filepath.Dir(f)) // the stylesheet and the fonts it loads
 			}
 			return w

@@ -63,6 +63,7 @@ Every key is optional. Paths are relative to `site.json`.
 | `public` | `public` | |
 | `out` | `dist` | |
 | `theme` | | Folder of theme overrides. |
+| `tokens` | | App stylesheets to take only the theme from: custom properties (`--…`) and `color-scheme` set on `:root`/`html` (incl. `html[data-theme="dark"]`, inside `@media`), plus `@font-face`. The app's component and layout rules are dropped. Linked after `css`. |
 | `css` | | Extra stylesheets, linked after the theme in this order: `["../web/src/fonts.css", "../web/src/theme.css"]`. Each is copied with the local files it loads via `url(...)` (fonts, images), so a project can use its app's theme as-is. A missing file fails the build. |
 | `sidebar` | generated | `[{"label", "collapsed", "items": [{"label", "slug"}]}]`. The build fails if a slug has no page. |
 
@@ -143,14 +144,16 @@ needs a `custom.css`:
 
 Every theme file except `layout.html` is published under `<base>/_oatdocs/`.
 
-To reuse an app's own theme without copying it, list its stylesheets in `site.json` instead:
+To reuse an app's own Oat theme without copying it, point `site.json` at its stylesheets:
 
 ```json
-{ "css": ["../frontend/src/assets/fonts.css", "../frontend/src/assets/theme.css"] }
+{ "css": ["../frontend/src/assets/fonts.css"], "tokens": ["../frontend/src/assets/theme.css"] }
 ```
 
-They load after `custom.css`, so their Oat tokens win, and fonts referenced with relative
-`url(...)` paths are published alongside.
+`tokens` keeps only the theme variables and `@font-face` rules, so the app's own component and
+layout CSS (and things like `html { font-size }`) don't leak into the docs; `css` links a file
+as-is. Both load after `custom.css`, so their values win, and files they load with relative
+`url(...)` paths (fonts) are published alongside.
 
 `layout.html` is a Go `html/template`. It receives the data below. Themes depend on this
 contract, so changing it is a breaking change.

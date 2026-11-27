@@ -92,3 +92,24 @@ func TestLayoutContract(t *testing.T) {
 		t.Errorf("favicon link rendered without a favicon")
 	}
 }
+
+// The theme toggle and menu button use inline SVG, not text glyphs like ◐ or
+// ☰, whose look depends on the visitor's installed fonts.
+func TestLayoutIconsAreSVG(t *testing.T) {
+	th, err := themeFS("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	layout := string(th["layout.html"])
+	for _, glyph := range []string{"◐", "☰"} {
+		if strings.Contains(layout, glyph) {
+			t.Errorf("layout uses the text glyph %s", glyph)
+		}
+	}
+	for _, attr := range []string{"data-theme-toggle", "data-sidebar-toggle"} {
+		i := strings.Index(layout, attr)
+		if i < 0 || !strings.Contains(layout[i:i+400], "<svg") {
+			t.Errorf("%s button has no SVG icon", attr)
+		}
+	}
+}

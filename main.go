@@ -1,0 +1,42 @@
+// Command oatdocs builds a static documentation site, styled with Oat, from a
+// folder of Markdown files.
+//
+//	oatdocs build [dir|site.json]          write the site to the out dir
+//	oatdocs serve [dir|site.json] [addr]   build, serve (default :4321), rebuild on change
+//
+// The dir (default ".") holds content/ and an optional site.json.
+package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		usage()
+	}
+	path := "."
+	if len(os.Args) > 2 {
+		path = os.Args[2]
+	}
+
+	var err error
+	switch os.Args[1] {
+	case "build", "serve":
+		err = errors.New("not implemented")
+	default:
+		usage()
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "oatdocs:", err)
+		os.Exit(1)
+	}
+	_ = path
+}
+
+func usage() {
+	fmt.Fprintln(os.Stderr, "usage: oatdocs build|serve [dir|site.json] [addr]")
+	os.Exit(2)
+}
